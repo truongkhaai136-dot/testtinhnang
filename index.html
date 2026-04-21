@@ -72,7 +72,7 @@
         
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-        /* --- Floating Mic & Live AI Window Styles --- */
+        /* --- Floating Mic Styles --- */
         .floating-mic-btn {
             position: fixed;
             bottom: 30px;
@@ -114,51 +114,6 @@
         }
         .ai-config-content h3 { margin-top: 0; color: #2d3748; }
         .ai-config-content select { width: 100%; padding: 10px; margin-top: 10px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #cbd5e1; }
-
-        /* Cửa sổ Draggable AI Studio */
-        .draggable-window {
-            display: none;
-            position: fixed;
-            bottom: 100px;
-            right: 30px;
-            width: 400px;
-            height: 550px;
-            background: #fff;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            z-index: 9998;
-            overflow: hidden;
-            resize: both; 
-            flex-direction: column;
-        }
-        .window-header {
-            background: #2d3748;
-            color: #fff;
-            padding: 10px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: grab;
-            user-select: none;
-        }
-        .window-header:active { cursor: grabbing; }
-        .window-title { font-weight: bold; font-size: 14px; }
-        .window-controls span {
-            cursor: pointer;
-            margin-left: 10px;
-            font-size: 16px;
-        }
-        .window-controls span:hover { color: #cbd5e1; }
-        .ai-iframe-container {
-            flex: 1;
-            width: 100%;
-            height: 100%;
-        }
-        .ai-iframe-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
     </style>
 </head>
 <body>
@@ -264,18 +219,6 @@
         </div>
     </div>
 
-    <div class="draggable-window" id="aiLiveWindow">
-        <div class="window-header" id="aiLiveWindowHeader">
-            <div class="window-title">🤖 Gemini Live Preview</div>
-            <div class="window-controls">
-                <span onclick="toggleMinimizeAI()">➖</span>
-                <span onclick="closeAILive()">✖</span>
-            </div>
-        </div>
-        <div class="ai-iframe-container" id="iframeContainer">
-            </div>
-    </div>
-
     <script>
         const languages = ["Tiếng Đức", "Tiếng Việt", "Tiếng Anh", "Tiếng Hàn", "Tiếng Nhật", "Tiếng Thái", "Tiếng Trung", "Tiếng Pháp", "Tiếng Tây Ban Nha", "Tiếng Hindi", "Tiếng Ả Rập", "Tiếng Ý", "Tiếng Nga", "Tiếng Filipino"];
         
@@ -296,8 +239,7 @@
         let currentAudioPlayer = null; 
         let recognition; let finalTranscript = ""; let interimTranscript = "";
         
-        let chatgptWindow = null; // Biến lưu trữ cửa sổ popup
-        let isWindowMinimized = false;
+        let chatgptWindow = null; 
 
         function init() {
             const selectorContainer = document.getElementById('language-selectors');
@@ -324,9 +266,6 @@
             document.getElementById('script-section').style.display = 'block'; 
             populateVoices();
             if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = populateVoices;
-            
-            // Khởi tạo kéo thả cửa sổ AI
-            dragElement(document.getElementById("aiLiveWindow"));
         }
 
         function toggleLangBox(lang) {
@@ -783,7 +722,7 @@
             }
         }
 
-        // --- CÁC HÀM CHO CỬA SỔ AI LIVE ---
+        // --- CÁC HÀM CHO CỬA SỔ AI LIVE DẠNG POPUP ---
         function openAIConfig() {
             document.getElementById('aiConfigModal').style.display = 'flex';
             populateAIVoices();
@@ -810,93 +749,13 @@
             
             closeAIConfig();
 
-            const aiWindow = document.getElementById('aiLiveWindow');
-            aiWindow.style.display = 'flex';
+            const baseUrl = "https://aistudio.google.com/live?model=gemini-3.1-flash-live-preview";
+            const windowFeatures = "width=450,height=650,left=800,top=100,resizable=yes,scrollbars=yes,status=no,location=no,toolbar=no,menubar=no";
             
-            const container = document.getElementById('iframeContainer');
-            if(container.innerHTML.trim() === '') {
-                const baseUrl = "https://aistudio.google.com/live?model=gemini-3.1-flash-live-preview";
-                container.innerHTML = `<iframe src="${baseUrl}" allow="microphone; camera"></iframe>`;
-            }
-        }
+            const popup = window.open(baseUrl, 'GeminiLiveWindow', windowFeatures);
 
-        function closeAILive() {
-            document.getElementById('aiLiveWindow').style.display = 'none';
-            document.getElementById('iframeContainer').innerHTML = ''; 
-        }
-
-        function toggleMinimizeAI() {
-            const container = document.getElementById('iframeContainer');
-            const aiWindow = document.getElementById('aiLiveWindow');
-            if (isWindowMinimized) {
-                container.style.display = 'block';
-                aiWindow.style.height = '550px';
-                aiWindow.style.resize = 'both';
-            } else {
-                container.style.display = 'none';
-                aiWindow.style.height = 'auto';
-                aiWindow.style.resize = 'none';
-            }
-            isWindowMinimized = !isWindowMinimized;
-        }
-
-        function dragElement(elmnt) {
-            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
-            const header = document.getElementById(elmnt.id + "Header");
-            
-            if (header) {
-                header.onmousedown = dragMouseDown;
-                header.ontouchstart = dragTouchStart; 
-            } else {
-                elmnt.onmousedown = dragMouseDown;
-                elmnt.ontouchstart = dragTouchStart;
-            }
-
-            function dragMouseDown(e) {
-                e = e || window.event;
-                e.preventDefault();
-                pos3 = e.clientX;
-                pos4 = e.clientY;
-                document.onmouseup = closeDragElement;
-                document.onmousemove = elementDrag;
-            }
-
-            function elementDrag(e) {
-                e = e || window.event;
-                e.preventDefault();
-                pos1 = pos3 - e.clientX;
-                pos2 = pos4 - e.clientY;
-                pos3 = e.clientX;
-                pos4 = e.clientY;
-                elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
-                elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
-                elmnt.style.bottom = "auto"; 
-                elmnt.style.right = "auto";
-            }
-
-            function dragTouchStart(e) {
-                pos3 = e.touches[0].clientX;
-                pos4 = e.touches[0].clientY;
-                document.ontouchend = closeDragElement;
-                document.ontouchmove = elementTouchDrag;
-            }
-
-            function elementTouchDrag(e) {
-                pos1 = pos3 - e.touches[0].clientX;
-                pos2 = pos4 - e.touches[0].clientY;
-                pos3 = e.touches[0].clientX;
-                pos4 = e.touches[0].clientY;
-                elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
-                elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
-                elmnt.style.bottom = "auto";
-                elmnt.style.right = "auto";
-            }
-
-            function closeDragElement() {
-                document.onmouseup = null;
-                document.onmousemove = null;
-                document.ontouchend = null;
-                document.ontouchmove = null;
+            if (!popup || popup.closed || typeof popup.closed === 'undefined') {
+                alert("⚠️ Trình duyệt của bạn đang chặn hiển thị Popup. Vui lòng cho phép trang web này mở cửa sổ mới (Nhìn lên góc phải thanh địa chỉ của trình duyệt)!");
             }
         }
 
