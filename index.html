@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Học Ngoại Ngữ Chuyên Sâu với AI</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f4f7f6; color: #2c3e50; line-height: 1.5; }
+        h1 { text-align: center; color: #1a365d; margin-bottom: 30px; font-size: 24px;}
+        
+        .section-card { background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .section-title { margin-top: 0; color: #2d3748; font-size: 18px; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;}
+        
+        /* Module 1: AI Generator */
+        .form-group-ai { margin-bottom: 15px; }
+        .form-group-ai label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        .form-group-ai input[type="password"], .form-group-ai textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        .form-group-ai textarea { height: 60px; resize: vertical; }
+        
+        #ai-status { margin-top: 15px; font-weight: bold; color: #2b6cb0; font-size: 14px; text-align: center; padding: 10px; background: #ebf8ff; border-radius: 8px; display: none;}
+        
+        .checkbox-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .checkbox-group label { cursor: pointer; user-select: none; background: #edf2f7; padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; transition: 0.2s; border: 1px solid transparent; }
+        .checkbox-group input:checked + label { background: #3182ce; color: white; border-color: #2b6cb0; }
+
+        /* Button Styles */
+        button { border: none; padding: 12px 20px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; margin-right: 8px; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 5px; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 6px rgba(0,0,0,0.1); filter: brightness(1.1); }
+        button:disabled { background-color: #a0aec0 !important; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-ai { background-color: #805ad5; color: white; width: 100%; justify-content: center; font-size: 16px; margin-top: 10px;}
+        .btn-generate { background-color: #38a169; color: white; }
+        .btn-export { background-color: #2b6cb0; color: white; }
+        .btn-import { background-color: #dd6b20; color: white; }
+
+        /* Text Input Area */
+        .container { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; }
+        .lang-box { flex: 1 1 30%; min-width: 280px; background: #fafafa; padding: 15px; border-radius: 10px; border: 1px dashed #cbd5e1; }
+        .lang-box h3 { margin-top: 0; font-size: 15px; color: #4a5568; margin-bottom: 10px; }
+        .lang-box textarea { width: 100%; height: 120px; padding: 10px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical; font-family: inherit; font-size: 13px;}
+
+        /* Practice Panel */
+        .practice-panel { padding-top: 20px; border-top: 2px dashed #e2e8f0; display: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; background: #f0fff4; padding: 20px; border-radius: 10px; margin-top: 20px;}
+        .practice-panel select { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; font-family: inherit; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 13px; font-weight: bold; margin-bottom: 8px; color: #2f855a; }
+
+        /* Table */
+        .table-container { overflow-x: auto; background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: none;}
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { border: 1px solid #e2e8f0; padding: 16px; text-align: left; vertical-align: top; }
+        th { background-color: #2d3748; color: white; position: sticky; top: 0; z-index: 10; font-size: 15px;}
+        .speaker-col { font-weight: bold; color: #c53030; white-space: nowrap; width: 120px; text-align: center; background: #fff5f5;}
+        
+        tbody tr { transition: 0.2s; cursor: pointer; }
+        tbody tr:hover { background-color: #f7fafc; }
+        tbody tr.playing { background-color: #fefcbf !important; border-left: 4px solid #d69e2e; }
+        tbody tr.waiting-user { background-color: #e6fffa !important; border-left: 4px solid #38b2ac; }
+        
+        /* Action Area (Record) */
+        .hidden-text { filter: blur(5px); opacity: 0.6; transition: 0.3s; user-select: none; }
+        .hidden-text:hover { filter: blur(0px); opacity: 1; }
+        .action-area { margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        
+        .record-btn { background-color: #e53e3e; color: white; padding: 6px 12px; font-size: 12px; border-radius: 20px; display: inline-flex; margin: 0;}
+        .record-btn.recording { animation: pulse 1.5s infinite; background-color: #fc8181; }
+        .play-record-btn { background-color: #4299e1; color: white; padding: 6px 12px; font-size: 12px; border-radius: 20px; display: none; margin: 0;}
+        .score-badge { font-weight: bold; font-size: 13px; padding: 4px 10px; border-radius: 10px; display: none; }
+        
+        .feedback-box { width: 100%; margin-top: 10px; padding: 12px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 8px; font-size: 13px; display: none; }
+        .word-correct { color: #276749; font-weight: bold; }
+        .word-wrong { color: #c53030; text-decoration: line-through; }
+        
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* --- Floating Mic & Live AI Window Styles --- */
+        .floating-mic-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 9999;
+            transition: transform 0.3s ease;
+        }
+        .floating-mic-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Modal Cấu hình ban đầu */
+        .ai-config-modal {
+            display: none; 
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 10000;
+            justify-content: center; 
+            align-items: center;
+        }
+        .ai-config-content {
+            background: #fff; 
+            padding: 25px; 
+            border-radius: 12px; 
+            width: 300px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .ai-config-content h3 { margin-top: 0; color: #2d3748; }
+        .ai-config-content select { width: 100%; padding: 10px; margin-top: 10px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #cbd5e1; }
+
+        /* Cửa sổ Draggable AI Studio */
+        .draggable-window {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 400px;
+            height: 550px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 9998;
+            overflow: hidden;
+            resize: both; 
+            flex-direction: column;
+        }
+        .window-header {
+            background: #2d3748;
+            color: #fff;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: grab;
+            user-select: none;
+        }
+        .window-header:active { cursor: grabbing; }
+        .window-title { font-weight: bold; font-size: 14px; }
+        .window-controls span {
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 16px;
+        }
+        .window-controls span:hover { color: #cbd5e1; }
+        .ai-iframe-container {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+        }
+        .ai-iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 Nền Tảng Học Ngôn Ngữ AI Toàn Diện</h1>
+
+    <div class="section-card">
+        <h2 class="section-title">🧠 Bước 1: Tạo Script Bằng ChatGPT (Popup)</h2>
+
+        <div class="form-group-ai">
+            <label>Chủ đề hội thoại (VD: Đi ăn nhà hàng, Check-in khách sạn, Lạc đường...):</label>
+            <textarea id="topic" placeholder='Ví dụ: Einchecken im Hotel mit Problemen'></textarea>
+        </div>
+
+        <label style="font-weight: 600; font-size: 14px; margin-bottom: 10px; display: block;">Chọn ngôn ngữ muốn tạo & dịch:</label>
+        <div class="checkbox-group" id="language-selectors"></div>
+
+        <button class="btn-ai" id="startAiBtn" onclick="openChatGPTPopup()">📋 1. Tạo Lệnh, Copy & Mở ChatGPT</button>
+        <div id="ai-status"></div>
+
+        <div id="manual-paste-area" style="display: none; margin-top: 25px; border-top: 2px dashed #cbd5e1; padding-top: 20px;">
+            <label style="font-weight: 600; color: #e53e3e; display: block; margin-bottom: 10px; font-size: 15px;">
+                👇 2. Đã copy lệnh! Dán (Ctrl+V) vào cửa sổ ChatGPT vừa mở. Sau khi có kết quả, copy và dán vào ô dưới đây:
+            </label>
+            <textarea id="chatgpt-result" style="width: 100%; height: 120px; padding: 12px; border: 2px solid #3182ce; border-radius: 8px; font-family: inherit;" placeholder="Dán toàn bộ câu trả lời của ChatGPT vào đây..."></textarea>
+            <button class="btn-generate" style="width: 100%; justify-content: center; font-size: 16px; margin-top: 15px; padding: 15px;" onclick="processPastedResult()">✅ 3. Xử lý dữ liệu & Đóng ChatGPT</button>
+        </div>
+    </div>
+
+    <div class="section-card" id="script-section" style="display: none;">
+        <h2 class="section-title">📝 Bước 2: Kiểm Tra & Chỉnh Sửa Script (Tùy Chọn)</h2>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="btn-generate" onclick="generatePracticeTable()">▶️ Đưa vào Phòng Luyện Tập</button>
+            <button class="btn-export" onclick="exportScript()">💾 Lưu Script Về Máy</button>
+            <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importScript(event)">
+            <button class="btn-import" onclick="document.getElementById('import-file').click()">📂 Nhập Script Có Sẵn</button>
+        </div>
+
+        <div class="container" id="input-container"></div>
+    </div>
+
+    <div class="section-card" id="practice-section" style="display: none; background: #f0fff4; border-color: #9ae6b4;">
+        <h2 class="section-title" style="color: #276749;">🎙️ Bước 3: Phòng Luyện Phát Âm & Phân Vai</h2>
+        
+        <div class="practice-panel" id="practice-panel" style="display: grid;">
+            <div class="form-group">
+                <label>Ngôn ngữ mục tiêu:</label>
+                <select id="read-lang-select" onchange="updatePracticeUI()"></select>
+            </div>
+            <div class="form-group">
+                <label>Đóng vai nhân vật:</label>
+                <select id="user-role-select" onchange="updatePracticeUI()">
+                    <option value="none">Không (Chỉ nghe máy đọc)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="label-voice-1">Giọng Máy 1:</label>
+                <select id="voice-1"></select>
+            </div>
+            <div class="form-group">
+                <label id="label-voice-2">Giọng Máy 2:</label>
+                <select id="voice-2"></select>
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1; flex-direction: row; gap: 10px; border-top: 1px solid #cbd5e1; padding-top: 15px; margin-top: 5px; flex-wrap: wrap;">
+                <button onclick="startInteractivePractice()" style="background-color: #d69e2e; color: white;">▶ Luyện Tập Đối Thoại</button>
+                <button onclick="playReviewSession()" style="background-color: #3182ce; color: white;">🎧 Nghe Toàn Bộ Đoạn</button>
+                <button onclick="stopAll()" style="background-color: #718096; color: white;">⏹ Dừng Lại</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container" id="table-container">
+        <table id="result-table">
+            <thead><tr id="table-head"></tr></thead>
+            <tbody id="table-body"></tbody>
+        </table>
+    </div>
+
+    <div class="floating-mic-btn" onclick="openAIConfig()">🎙️</div>
+
+    <div class="ai-config-modal" id="aiConfigModal">
+        <div class="ai-config-content">
+            <h3>Thiết lập Trợ lý AI</h3>
+            
+            <label style="font-weight: bold; font-size: 13px;">Ngôn ngữ muốn nói chuyện:</label>
+            <select id="ai-live-lang">
+                <option value="vi">Tiếng Việt</option>
+                <option value="en">Tiếng Anh</option>
+                <option value="de">Tiếng Đức</option>
+                <option value="zh">Tiếng Trung</option>
+                <option value="ar">Tiếng Ả Rập</option>
+            </select>
+
+            <label style="font-weight: bold; font-size: 13px;">Giọng Trợ lý:</label>
+            <select id="ai-live-voice">
+                </select>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button onclick="closeAIConfig()" style="background: #e2e8f0; color: #4a5568; margin: 0;">Hủy</button>
+                <button onclick="startAILive()" style="background: #3182ce; color: #fff; margin: 0;">Khởi động</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="draggable-window" id="aiLiveWindow">
+        <div class="window-header" id="aiLiveWindowHeader">
+            <div class="window-title">🤖 Gemini Live Preview</div>
+            <div class="window-controls">
+                <span onclick="toggleMinimizeAI()">➖</span>
+                <span onclick="closeAILive()">✖</span>
+            </div>
+        </div>
+        <div class="ai-iframe-container" id="iframeContainer">
+            </div>
+    </div>
+
+    <script>
+        const languages = ["Tiếng Đức", "Tiếng Việt", "Tiếng Anh", "Tiếng Hàn", "Tiếng Nhật", "Tiếng Thái", "Tiếng Trung", "Tiếng Pháp", "Tiếng Tây Ban Nha", "Tiếng Hindi", "Tiếng Ả Rập", "Tiếng Ý", "Tiếng Nga", "Tiếng Filipino"];
+        
+        const langCodeMap = {
+            "Tiếng Việt": "vi-VN", "Tiếng Anh": "en-US", "Tiếng Đức": "de-DE", "Tiếng Hàn": "ko-KR", 
+            "Tiếng Nhật": "ja-JP", "Tiếng Thái": "th-TH", "Tiếng Trung": "zh-CN", "Tiếng Pháp": "fr-FR", 
+            "Tiếng Tây Ban Nha": "es-ES", "Tiếng Ý": "it-IT", "Tiếng Nga": "ru-RU",
+            "Tiếng Ả Rập": "ar-SA", "Tiếng Filipino": "fil-PH", "Tiếng Hindi": "hi-IN"
+        };
+
+        let globalParsedData = {}; 
+        let availableVoices = [];
+        let currentUtterance = null; 
+        let isPlaying = false;
+        let isInteractiveMode = false;
+        let speakersList = []; 
+        let mediaRecorder; let audioChunks = []; let userRecordings = {}; 
+        let currentAudioPlayer = null; 
+        let recognition; let finalTranscript = ""; let interimTranscript = "";
+        
+        let chatgptWindow = null; // Biến lưu trữ cửa sổ popup
+        let isWindowMinimized = false;
+
+        function init() {
+            const selectorContainer = document.getElementById('language-selectors');
+            const inputContainer = document.getElementById('input-container');
+
+            languages.forEach((lang) => {
+                const isChecked = (lang === "Tiếng Đức" || lang === "Tiếng Việt"); 
+                
+                selectorContainer.insertAdjacentHTML('beforeend', `
+                    <div>
+                        <input type="checkbox" value="${lang}" class="lang-check" id="chk-${lang}" ${isChecked ? 'checked' : ''} onchange="toggleLangBox('${lang}')" style="display:none;">
+                        <label for="chk-${lang}">${lang}</label>
+                    </div>
+                `);
+
+                const box = document.createElement('div');
+                box.className = 'lang-box';
+                box.id = `box-${lang}`;
+                box.style.display = isChecked ? 'block' : 'none';
+                box.innerHTML = `<h3>${lang}</h3><textarea id="text-${lang}" placeholder="Dán văn bản ${lang}..."></textarea>`;
+                inputContainer.appendChild(box);
+            });
+
+            document.getElementById('script-section').style.display = 'block'; 
+            populateVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = populateVoices;
+            
+            // Khởi tạo kéo thả cửa sổ AI
+            dragElement(document.getElementById("aiLiveWindow"));
+        }
+
+        function toggleLangBox(lang) {
+            const checkbox = document.getElementById(`chk-${lang}`);
+            const box = document.getElementById(`box-${lang}`);
+            if (checkbox && box) box.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        // --- TÍCH HỢP POPUP CHATGPT ---
+        async function openChatGPTPopup() {
+            const topic = document.getElementById('topic').value.trim();
+            if (!topic) {
+                alert("Vui lòng nhập Chủ đề hội thoại trước khi mở ChatGPT!");
+                return;
+            }
+
+            const selectedLangs = Array.from(document.querySelectorAll('.lang-check:checked')).map(cb => cb.value);
+            
+            if (selectedLangs.length === 0) {
+                alert("Vui lòng chọn ít nhất 1 ngôn ngữ!");
+                return;
+            }
+
+            const prioritizedLangs = selectedLangs.sort((a, b) => {
+                if (a === 'Tiếng Việt') return 1;
+                if (b === 'Tiếng Việt') return -1;
+                return 0;
+            });
+
+            const statusEl = document.getElementById('ai-status');
+
+            let prompt = `Bạn là chuyên gia viết kịch bản hội thoại thực tế. Chủ đề: "${topic}".\n\n`;
+            prompt += `YÊU CẦU BẮT BUỘC:\n`;
+            prompt += `- Cấu trúc lời thoại phải là "Tên nhân vật: Lời thoại" (Ví dụ: Anna: Hallo!).\n`;
+            prompt += `- Không thêm văn bản giải thích thừa thãi ngoài định dạng được yêu cầu dưới đây.\n`;
+            prompt += `- Hãy viết kịch bản cho các ngôn ngữ sau: ${prioritizedLangs.join(', ')}.\n`;
+            prompt += `Bạn hãy lấy một NGOẠI NGỮ bất kỳ trong danh sách trên làm ngôn ngữ gốc để sáng tác kịch bản (Tuyệt đối KHÔNG lấy Tiếng Việt làm gốc). Sau đó dịch sao cho tự nhiên và chuẩn văn phong bản xứ nhất sang các ngôn ngữ còn lại theo phong cách Gen Z.\n\n`;
+            
+            prompt += `Lưu ý cho kịch bản gốc:\n"Yêu cầu: chỉ có hội thoại nhưng trong lời hội thoại phải có:\n`;
+            prompt += `. Giải thích rõ khái niệm dễ hiểu cho người mới, cho ví dụ thực tế nhất gần với cuộc sống sao cho dễ hiểu nhất\n`;
+            prompt += `Một kịch bản storytelling (1000–2000 từ) theo phong cách TikTok/YouTube, có 2 người đối thoại với nhau (kiểu hỏi – đáp, trò chuyện tự nhiên).\n\n`;
+            
+            prompt += `Yêu cầu chi tiết:\n`;
+            prompt += `1. Cấu trúc nội dung:\n- Câu chuyện phát triển theo từng giai đoạn\n- Mỗi giai đoạn cần có:\n  + Kỳ vọng ban đầu (nghe rất ngầu)\n  + Thực tế (có thể trái ngược)\n  + Một ví dụ/tình huống cụ thể\n  + Một bài học hoặc insight\n\n`;
+            prompt += `2. Dạng hội thoại:\n- 2 nhân vật nói chuyện qua lại (A – B)\n- Một người kiểu tò mò hỏi, một người kể chuyện/trải nghiệm\n- Giữ cảm giác tự nhiên như đang nói chuyện ngoài đời\n\n`;
+            prompt += `3. Văn phong:\n- Tự nhiên, hơi Gen Z, có chút hài hước\n- Câu ngắn, nhịp nhanh, dễ đọc (giống voice TikTok)\n- Có so sánh đời thường (deadline, crush, drama, v.v.)\n- Tránh quá học thuật\n\n`;
+            prompt += `4. Nội dung:\n- Thực tế, không tô hồng\n- Có yếu tố “bóc trần sự thật” của nghề/sự việc\n- Càng về sau càng căng (trách nhiệm, áp lực tăng dần)\n\n`;
+            prompt += `5. Cách triển khai (để đào sâu):\n- Nhân vật có thể đặt câu hỏi kiểu:\n  + “Thực ra chuyện gì đang xảy ra?”\n  + “Tại sao lại như vậy?”\n  + “Có ai liên quan không?”\n  + “Nếu làm sai thì hậu quả gì?”\n- Đi từ: Hiện tượng → Nguyên nhân → Hệ quả → Bài học\n\n`;
+            prompt += `6. Kết:\n- Một insight lớn về nghề/sự việc\n- Kết kiểu mở hoặc có câu “đắt”\n- Có thể thêm câu kêu gọi follow/like kiểu nhẹ nhàng\n\n`;
+            prompt += `Yêu cầu thêm:\n- Viết mượt, có cảm xúc\n- Không lan man, không lặp ý"\n\n`;
+            
+            prompt += `BẠN BẮT BUỘC PHẢI TRẢ LỜI THEO ĐÚNG CẤU TRÚC PHÂN TÁCH NÀY ĐỂ TÔI XỬ LÝ MÁY MÓC:\n\n`;
+            
+            prioritizedLangs.forEach(lang => {
+                prompt += `=== ${lang} ===\n(Viết nội dung ${lang} ở đây)\n\n`;
+            });
+
+            try {
+                await navigator.clipboard.writeText(prompt);
+                statusEl.style.display = 'block';
+                statusEl.innerHTML = `✅ Đã copy yêu cầu tự động. Hãy nhấn Ctrl + V vào ô chat của ChatGPT!`;
+                chatgptWindow = window.open('https://chatgpt.com/', 'ChatGPTWindow', 'width=800,height=700,left=200,top=100');
+                document.getElementById('manual-paste-area').style.display = 'block';
+            } catch (error) {
+                alert("Trình duyệt của bạn chặn tự động copy. Xin vui lòng cấp quyền hoặc copy thủ công nội dung.");
+            }
+        }
+
+        // --- XỬ LÝ KẾT QUẢ DÁN TỪ CHATGPT ---
+        function processPastedResult() {
+            const rawData = document.getElementById('chatgpt-result').value;
+            if (!rawData.trim()) {
+                alert("Vui lòng dán toàn bộ câu trả lời của ChatGPT vào ô trống trước khi xử lý!");
+                return;
+            }
+
+            const selectedLangs = Array.from(document.querySelectorAll('.lang-check:checked')).map(cb => cb.value);
+            let currentLang = null;
+            let extractedData = {};
+
+            selectedLangs.forEach(lang => extractedData[lang] = "");
+
+            const lines = rawData.split('\n');
+            for (let line of lines) {
+                const markerMatch = line.match(/^={3,}\s*(.*?)\s*={3,}$/); 
+                
+                if (markerMatch) {
+                    const matchedLang = markerMatch[1].trim();
+                    if (selectedLangs.includes(matchedLang)) {
+                        currentLang = matchedLang;
+                        continue; 
+                    }
+                }
+
+                if (currentLang) {
+                    extractedData[currentLang] += line + '\n';
+                }
+            }
+
+            selectedLangs.forEach(lang => {
+                const textArea = document.getElementById(`text-${lang}`);
+                if (textArea && extractedData[lang].trim() !== "") {
+                    textArea.value = extractedData[lang].trim();
+                }
+            });
+
+            if (chatgptWindow && !chatgptWindow.closed) {
+                chatgptWindow.close();
+            }
+
+            document.getElementById('manual-paste-area').style.display = 'none';
+            document.getElementById('ai-status').style.display = 'none';
+            document.getElementById('chatgpt-result').value = '';
+            
+            alert("✅ Đã xử lý kịch bản thành công!");
+            generatePracticeTable();
+        }
+
+        function exportScript() {
+            const dataToSave = {};
+            languages.forEach(lang => {
+                const checkbox = document.getElementById(`chk-${lang}`);
+                const textarea = document.getElementById(`text-${lang}`);
+                if (checkbox && textarea) {
+                    dataToSave[lang] = { checked: checkbox.checked, text: textarea.value };
+                }
+            });
+            const dataStr = JSON.stringify(dataToSave, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = "kịch_bản_ai.json";
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }
+
+        function importScript(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    languages.forEach(lang => {
+                        if (importedData[lang]) {
+                            const checkbox = document.getElementById(`chk-${lang}`);
+                            const textarea = document.getElementById(`text-${lang}`);
+                            if (checkbox) { checkbox.checked = importedData[lang].checked; toggleLangBox(lang); }
+                            if (textarea) textarea.value = importedData[lang].text;
+                        }
+                    });
+                    document.getElementById('script-section').style.display = 'block';
+                    alert("Đã tải dữ liệu thành công!");
+                } catch (error) { alert("File không hợp lệ!"); }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function parseDialogue(text) {
+            const lines = text.split('\n');
+            const result = [];
+            let currentSpeaker = ""; let currentText = "";
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                if (!line) continue;
+                if (/^(Cảnh|Szene|Scene|场景|\*\*)/i.test(line)) continue;
+                const match = line.match(/^([^:：*]{1,30})[:：](.*)$/);
+                if (match) {
+                    if (currentSpeaker) result.push({ speaker: currentSpeaker.replace(/\*/g,'').trim(), text: currentText.trim() });
+                    currentSpeaker = match[1].replace(/\*/g,'').trim();
+                    currentText = match[2].trim();
+                } else {
+                    if (currentSpeaker) currentText += (currentText ? " " : "") + line;
+                }
+            }
+            if (currentSpeaker) result.push({ speaker: currentSpeaker.replace(/\*/g,'').trim(), text: currentText.trim() });
+            return result;
+        }
+
+        function generatePracticeTable() {
+            stopAll();
+            const checkboxes = document.querySelectorAll('.lang-check:checked');
+            const selectedLangs = Array.from(checkboxes).map(cb => cb.value);
+
+            if (selectedLangs.length === 0) { alert("Vui lòng chọn ít nhất 1 ngôn ngữ!"); return; }
+
+            globalParsedData = {}; let maxTurns = 0; speakersList = []; userRecordings = {}; 
+
+            selectedLangs.forEach(lang => {
+                const text = document.getElementById(`text-${lang}`).value;
+                const turns = parseDialogue(text);
+                globalParsedData[lang] = turns;
+                if (turns.length > maxTurns) maxTurns = turns.length;
+                turns.forEach(t => { if(!speakersList.includes(t.speaker) && speakersList.length < 2) speakersList.push(t.speaker); });
+            });
+
+            const thead = document.getElementById('table-head');
+            thead.innerHTML = '<th class="speaker-col">Nhân Vật</th>';
+            const readLangSelect = document.getElementById('read-lang-select'); readLangSelect.innerHTML = '';
+            const roleSelect = document.getElementById('user-role-select'); roleSelect.innerHTML = '<option value="none">Không (Chỉ nghe máy đọc)</option>';
+
+            selectedLangs.forEach(lang => {
+                thead.insertAdjacentHTML('beforeend', `<th>${lang}</th>`);
+                readLangSelect.insertAdjacentHTML('beforeend', `<option value="${lang}">${lang}</option>`);
+            });
+
+            speakersList.forEach(spk => { roleSelect.insertAdjacentHTML('beforeend', `<option value="${spk}">Đóng vai: ${spk}</option>`); });
+
+            const tbody = document.getElementById('table-body'); tbody.innerHTML = '';
+
+            for (let i = 0; i < maxTurns; i++) {
+                const tr = document.createElement('tr'); tr.id = `row-${i}`;
+                tr.onclick = (e) => { if(e.target.tagName !== 'BUTTON' && !e.target.closest('.action-area')) readSingleTurn(i); };
+                
+                let speakerName = "";
+                for (let lang of selectedLangs) {
+                    if (globalParsedData[lang][i] && globalParsedData[lang][i].speaker) { speakerName = globalParsedData[lang][i].speaker; break; }
+                }
+                
+                tr.insertAdjacentHTML('beforeend', `<td class="speaker-col" data-speaker="${speakerName}">${speakerName}</td>`);
+
+                selectedLangs.forEach(lang => {
+                    let text = globalParsedData[lang][i] ? globalParsedData[lang][i].text : "-";
+                    tr.insertAdjacentHTML('beforeend', `
+                        <td class="lang-cell" data-lang="${lang}">
+                            <div class="text-content">${text}</div>
+                            <div class="action-area" style="display:none;"></div>
+                        </td>`);
+                });
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('practice-section').style.display = 'block';
+            document.getElementById('table-container').style.display = 'block';
+            
+            if(speakersList[0]) document.getElementById('label-voice-1').innerText = `Giọng ${speakersList[0]}:`;
+            if(speakersList[1]) document.getElementById('label-voice-2').innerText = `Giọng ${speakersList[1]}:`;
+
+            document.getElementById('practice-section').scrollIntoView({ behavior: 'smooth' });
+            updatePracticeUI(); 
+        }
+
+        function updatePracticeUI() {
+            const userRole = document.getElementById('user-role-select').value;
+            const targetLang = document.getElementById('read-lang-select').value;
+
+            document.querySelectorAll('#table-body tr').forEach((tr, index) => {
+                const speaker = tr.querySelector('.speaker-col').getAttribute('data-speaker');
+                tr.querySelectorAll('.lang-cell').forEach(cell => {
+                    const lang = cell.getAttribute('data-lang');
+                    const textDiv = cell.querySelector('.text-content');
+                    const actionArea = cell.querySelector('.action-area');
+                    
+                    textDiv.classList.remove('hidden-text');
+                    actionArea.style.display = 'none'; actionArea.innerHTML = '';
+
+                    if (userRole !== 'none' && speaker === userRole && lang === targetLang) {
+                        textDiv.classList.add('hidden-text');
+                        actionArea.style.display = 'flex';
+                        actionArea.innerHTML = `
+                            <button class="record-btn" id="btn-rec-${index}" onclick="toggleRecord(${index}, event)">🔴 Thu âm</button>
+                            <button class="play-record-btn" id="btn-play-${index}" onclick="playUserAudio(${index}, event)" ${userRecordings[index] ? 'style="display:inline-flex;"' : ''}>▶ Nghe Lại</button>
+                            <span class="score-badge" id="score-${index}"></span>
+                            <div class="feedback-box" id="feedback-${index}"></div>
+                        `;
+                    }
+                });
+            });
+        }
+
+        function populateVoices() {
+            availableVoices = speechSynthesis.getVoices();
+            if(availableVoices.length === 0) return;
+            [document.getElementById('voice-1'), document.getElementById('voice-2')].forEach(select => {
+                const currentVal = select.value; select.innerHTML = '';
+                availableVoices.forEach((voice, index) => {
+                    const option = document.createElement('option'); option.value = index;
+                    option.textContent = `${voice.name.includes('Microsoft') ? "⭐ " : ""}${voice.name} (${voice.lang})`;
+                    select.appendChild(option);
+                });
+                if (currentVal) select.value = currentVal;
+            });
+        }
+
+        function analyzeSpeechAndGenerateHTML(originalText, spokenText) {
+            if (!spokenText || spokenText.trim() === "") return { score: 0, html: "<em>Không nghe thấy âm thanh.</em>", raw: "" };
+            const cleanOrgWords = originalText.split(/\s+/);
+            const cleanSpkWords = spokenText.toLowerCase().replace(/[.,!?()（）"']/g, "").split(/\s+/);
+            let matchCount = 0; let diffHtml = "";
+
+            cleanOrgWords.forEach(orgWord => {
+                const cleanWord = orgWord.toLowerCase().replace(/[.,!?()（）"']/g, "");
+                if(!cleanWord) { diffHtml += orgWord + " "; return; }
+                let found = false;
+                for(let i = 0; i < cleanSpkWords.length; i++) {
+                    if(cleanSpkWords[i] === cleanWord) { found = true; cleanSpkWords[i] = null; break; }
+                }
+                if(found) { matchCount++; diffHtml += `<span class="word-correct">${orgWord}</span> `; } 
+                else { diffHtml += `<span class="word-wrong">${orgWord}</span> `; }
+            });
+
+            let validWordCount = cleanOrgWords.filter(w => w.replace(/[.,!?()（）"']/g, "") !== "").length;
+            let score = validWordCount === 0 ? 0 : Math.round((matchCount / validWordCount) * 100);
+            return { score: score > 100 ? 100 : score, html: diffHtml.trim(), raw: spokenText };
+        }
+
+        async function toggleRecord(index, event) {
+            if(event) event.stopPropagation(); 
+            const btn = document.getElementById(`btn-rec-${index}`);
+            const targetLang = document.getElementById('read-lang-select').value;
+            const originalText = globalParsedData[targetLang][index].text.replace(/\([^)]*\)|（[^）]*）|\*.*?\*/g, "");
+            
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop(); if(recognition) recognition.stop();
+                btn.classList.remove('recording'); btn.innerHTML = '🔴 Thu lại'; return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream); audioChunks = []; finalTranscript = ""; interimTranscript = "";
+
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SpeechRecognition) {
+                    recognition = new SpeechRecognition(); recognition.continuous = true; recognition.interimResults = true;
+                    recognition.lang = langCodeMap[targetLang] || 'en-US';
+                    recognition.onresult = (e) => {
+                        let currentInterim = "";
+                        for (let i = e.resultIndex; i < e.results.length; ++i) {
+                            if (e.results[i].isFinal) finalTranscript += e.results[i][0].transcript + " ";
+                            else currentInterim += e.results[i][0].transcript;
+                        }
+                        interimTranscript = currentInterim; 
+                    };
+                    recognition.start();
+                }
+
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    userRecordings[index] = URL.createObjectURL(new Blob(audioChunks)); 
+                    document.getElementById(`btn-play-${index}`).style.display = 'inline-flex';
+                    stream.getTracks().forEach(track => track.stop());
+                    
+                    let textToAnalyze = (finalTranscript + " " + interimTranscript).trim();
+                    setTimeout(() => {
+                        let analysis = analyzeSpeechAndGenerateHTML(originalText, textToAnalyze);
+                        const scoreBadge = document.getElementById(`score-${index}`);
+                        const feedbackBox = document.getElementById(`feedback-${index}`);
+                        scoreBadge.style.display = 'inline-block'; feedbackBox.style.display = 'block';
+                        
+                        if(analysis.score >= 80) { scoreBadge.style.background = '#c6f6d5'; scoreBadge.style.color = '#22543d'; scoreBadge.innerText = `${analysis.score}%`; }
+                        else if(analysis.score >= 50) { scoreBadge.style.background = '#fefcbf'; scoreBadge.style.color = '#744210'; scoreBadge.innerText = `${analysis.score}%`; }
+                        else { scoreBadge.style.background = '#fed7d7'; scoreBadge.style.color = '#742a2a'; scoreBadge.innerText = `${analysis.score}%`; }
+                        
+                        feedbackBox.innerHTML = `<div><strong>Nghe được:</strong> <span style="color:#4a5568;">"${analysis.raw}"</span></div><div><strong>Lỗi:</strong> ${analysis.html}</div>`;
+                        
+                        if(isInteractiveMode) setTimeout(() => { document.getElementById(`row-${index}`).classList.remove('waiting-user'); processInteractiveTurn(index + 1); }, 3000); 
+                    }, 500); 
+                };
+
+                mediaRecorder.start(); btn.classList.add('recording'); btn.innerHTML = '⬛ Dừng';
+            } catch (err) { alert("Lỗi Micro!"); }
+        }
+
+        function playUserAudio(index, event) {
+            if(event) event.stopPropagation();
+            if (currentAudioPlayer) currentAudioPlayer.pause();
+            if (userRecordings[index]) { currentAudioPlayer = new Audio(userRecordings[index]); currentAudioPlayer.play(); }
+        }
+
+        function stopAll() {
+            window.speechSynthesis.cancel(); if (currentAudioPlayer) currentAudioPlayer.pause();
+            isPlaying = false; isInteractiveMode = false;
+            document.querySelectorAll('#table-body tr').forEach(tr => tr.classList.remove('playing', 'waiting-user'));
+            if(recognition) recognition.stop();
+        }
+
+        function readSingleTurn(index) {
+            stopAll();
+            const selectedLang = document.getElementById('read-lang-select').value;
+            const turn = globalParsedData[selectedLang][index];
+            if(!turn || !turn.text || turn.text === "-") return;
+
+            let selectedVoiceIndex = (speakersList.length > 1 && turn.speaker === speakersList[1]) ? document.getElementById('voice-2').value : document.getElementById('voice-1').value; 
+            document.getElementById(`row-${index}`).classList.add('playing');
+
+            let textToSpeak = turn.text.replace(/\([^)]*\)|（[^）]*）|\*.*?\*/g, "").trim();
+            currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+            if(availableVoices[selectedVoiceIndex]) currentUtterance.voice = availableVoices[selectedVoiceIndex];
+            currentUtterance.onend = () => document.getElementById(`row-${index}`).classList.remove('playing');
+            window.speechSynthesis.speak(currentUtterance);
+        }
+
+        function startInteractivePractice() { stopAll(); isPlaying = true; isInteractiveMode = true; processInteractiveTurn(0); }
+
+        function processInteractiveTurn(index) {
+            if (!isPlaying) return;
+            const selectedLang = document.getElementById('read-lang-select').value;
+            const dataArray = globalParsedData[selectedLang];
+            const userRole = document.getElementById('user-role-select').value;
+            
+            if (index >= dataArray.length) { stopAll(); alert("Hoàn thành bài thực hành!"); return; }
+
+            document.querySelectorAll('#table-body tr').forEach(tr => tr.classList.remove('playing', 'waiting-user'));
+            const currentRow = document.getElementById(`row-${index}`);
+            if(currentRow) currentRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            const turn = dataArray[index];
+            if(!turn || turn.text === "-") { processInteractiveTurn(index + 1); return; }
+
+            if (turn.speaker === userRole) {
+                currentRow.classList.add('waiting-user');
+            } else {
+                currentRow.classList.add('playing');
+                let textToSpeak = turn.text.replace(/\([^)]*\)|（[^）]*）|\*.*?\*/g, "").trim();
+                currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+                let voiceIndex = (speakersList.length > 1 && turn.speaker === speakersList[1]) ? document.getElementById('voice-2').value : document.getElementById('voice-1').value; 
+                if(availableVoices[voiceIndex]) currentUtterance.voice = availableVoices[voiceIndex];
+
+                currentUtterance.onend = () => processInteractiveTurn(index + 1);
+                currentUtterance.onerror = () => stopAll();
+                window.speechSynthesis.speak(currentUtterance);
+            }
+        }
+
+        function playReviewSession(index = 0) {
+            if(index === 0) { stopAll(); isPlaying = true; isInteractiveMode = false; }
+            if (!isPlaying) return;
+            const selectedLang = document.getElementById('read-lang-select').value;
+            const dataArray = globalParsedData[selectedLang];
+            const userRole = document.getElementById('user-role-select').value;
+            
+            if (index >= dataArray.length) { stopAll(); return; }
+
+            document.querySelectorAll('#table-body tr').forEach(tr => tr.classList.remove('playing'));
+            const currentRow = document.getElementById(`row-${index}`);
+            if(currentRow) { currentRow.classList.add('playing'); currentRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+            const turn = dataArray[index];
+            if(!turn || turn.text === "-") { playReviewSession(index + 1); return; }
+
+            if (turn.speaker === userRole && userRecordings[index]) {
+                currentAudioPlayer = new Audio(userRecordings[index]);
+                currentAudioPlayer.onended = () => playReviewSession(index + 1);
+                currentAudioPlayer.play();
+            } else {
+                let textToSpeak = turn.text.replace(/\([^)]*\)|（[^）]*）|\*.*?\*/g, "").trim();
+                currentUtterance = new SpeechSynthesisUtterance(textToSpeak);
+                let voiceIndex = (speakersList.length > 1 && turn.speaker === speakersList[1]) ? document.getElementById('voice-2').value : document.getElementById('voice-1').value; 
+                if(availableVoices[voiceIndex]) currentUtterance.voice = availableVoices[voiceIndex];
+
+                currentUtterance.onend = () => playReviewSession(index + 1);
+                currentUtterance.onerror = () => stopAll();
+                window.speechSynthesis.speak(currentUtterance);
+            }
+        }
+
+        // --- CÁC HÀM CHO CỬA SỔ AI LIVE ---
+        function openAIConfig() {
+            document.getElementById('aiConfigModal').style.display = 'flex';
+            populateAIVoices();
+        }
+
+        function closeAIConfig() {
+            document.getElementById('aiConfigModal').style.display = 'none';
+        }
+
+        function populateAIVoices() {
+            const voiceSelect = document.getElementById('ai-live-voice');
+            voiceSelect.innerHTML = '';
+            availableVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = voice.name;
+                voiceSelect.appendChild(option);
+            });
+        }
+
+        function startAILive() {
+            const selectedLang = document.getElementById('ai-live-lang').value;
+            const selectedVoiceIndex = document.getElementById('ai-live-voice').value;
+            
+            closeAIConfig();
+
+            const aiWindow = document.getElementById('aiLiveWindow');
+            aiWindow.style.display = 'flex';
+            
+            const container = document.getElementById('iframeContainer');
+            if(container.innerHTML.trim() === '') {
+                const baseUrl = "https://aistudio.google.com/live?model=gemini-3.1-flash-live-preview";
+                container.innerHTML = `<iframe src="${baseUrl}" allow="microphone; camera"></iframe>`;
+            }
+        }
+
+        function closeAILive() {
+            document.getElementById('aiLiveWindow').style.display = 'none';
+            document.getElementById('iframeContainer').innerHTML = ''; 
+        }
+
+        function toggleMinimizeAI() {
+            const container = document.getElementById('iframeContainer');
+            const aiWindow = document.getElementById('aiLiveWindow');
+            if (isWindowMinimized) {
+                container.style.display = 'block';
+                aiWindow.style.height = '550px';
+                aiWindow.style.resize = 'both';
+            } else {
+                container.style.display = 'none';
+                aiWindow.style.height = 'auto';
+                aiWindow.style.resize = 'none';
+            }
+            isWindowMinimized = !isWindowMinimized;
+        }
+
+        function dragElement(elmnt) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            const header = document.getElementById(elmnt.id + "Header");
+            
+            if (header) {
+                header.onmousedown = dragMouseDown;
+                header.ontouchstart = dragTouchStart; 
+            } else {
+                elmnt.onmousedown = dragMouseDown;
+                elmnt.ontouchstart = dragTouchStart;
+            }
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+                elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+                elmnt.style.bottom = "auto"; 
+                elmnt.style.right = "auto";
+            }
+
+            function dragTouchStart(e) {
+                pos3 = e.touches[0].clientX;
+                pos4 = e.touches[0].clientY;
+                document.ontouchend = closeDragElement;
+                document.ontouchmove = elementTouchDrag;
+            }
+
+            function elementTouchDrag(e) {
+                pos1 = pos3 - e.touches[0].clientX;
+                pos2 = pos4 - e.touches[0].clientY;
+                pos3 = e.touches[0].clientX;
+                pos4 = e.touches[0].clientY;
+                elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+                elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+                elmnt.style.bottom = "auto";
+                elmnt.style.right = "auto";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+                document.ontouchend = null;
+                document.ontouchmove = null;
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
